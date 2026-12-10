@@ -20,6 +20,16 @@ async function main() {
     );
   }
   const stats = await res.json();
+  if (!Array.isArray(stats.data?.languages)) {
+    const { status, is_up_to_date, is_up_to_date_pending_future } =
+      stats.data || {};
+    throw new Error(
+      `WakaTime stats have no languages: HTTP ${res.status}, ` +
+        `status=${status}, is_up_to_date=${is_up_to_date}, ` +
+        `pending=${is_up_to_date_pending_future}, ` +
+        `fields=${Object.keys(stats.data || stats).join(",")}`
+    );
+  }
   await updateGist(stats);
 }
 

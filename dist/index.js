@@ -6704,6 +6704,16 @@
       throw new Error(`WakaTime request failed: ${e.status} ${await e.text()}`);
     }
     const p = await e.json();
+    if (!Array.isArray(p.data?.languages)) {
+      const { status: a, is_up_to_date: d, is_up_to_date_pending_future: s } =
+        p.data || {};
+      throw new Error(
+        `WakaTime stats have no languages: HTTP ${e.status}, ` +
+          `status=${a}, is_up_to_date=${d}, ` +
+          `pending=${s}, ` +
+          `fields=${Object.keys(p.data || p).join(",")}`
+      );
+    }
     await updateGist(p);
   }
   function trimRightStr(e, p) {
