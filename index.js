@@ -1,19 +1,25 @@
 require("dotenv").config();
-const { WakaTimeClient, RANGE } = require("wakatime-client");
 const { Octokit } = require("@octokit/rest");
 
 const {
   GIST_ID: gistId,
   GH_TOKEN: githubToken,
-  WAKATIME_API_KEY: wakatimeApiKey
+  WAKATIME_TOKEN: wakatimeToken
 } = process.env;
-
-const wakatime = new WakaTimeClient(wakatimeApiKey);
 
 const octokit = new Octokit({ auth: `token ${githubToken}` });
 
 async function main() {
-  const stats = await wakatime.getMyStats({ range: RANGE.LAST_7_DAYS });
+  const res = await fetch(
+    "https://wakatime.com/api/v1/users/current/stats/last_7_days",
+    { headers: { Authorization: `Bearer ${wakatimeToken}` } }
+  );
+  if (!res.ok) {
+    throw new Error(
+      `WakaTime request failed: ${res.status} ${await res.text()}`
+    );
+  }
+  const stats = await res.json();
   await updateGist(stats);
 }
 
